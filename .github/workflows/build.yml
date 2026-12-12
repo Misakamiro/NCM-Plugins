@@ -1,0 +1,77 @@
+name: Windows 构建与测试
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: 配置 Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: 安装界面测试依赖
+        run: npm.cmd install --prefix . --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+
+      - name: 编译并校验网页资源和安装器内嵌文件
+        run: ./build.ps1
+
+      - name: 测试安装与回滚
+        run: ./tests/check-installer.ps1
+
+      - name: 测试任务调度
+        run: ./tests/check-scheduler.bat
+
+      - name: 测试毛玻璃逻辑
+        run: ./tests/check-glass.bat
+
+      - name: 使用 Edge 运行离线界面测试
+        run: node tests/check-ui.cjs
+
+      - name: 整理测试包并计算 SHA-256
+        id: package
+        run: |
+          $stage = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/ncm-artifact"
+          Copy-Item -LiteralPath 'dist/NCMThemeFollowerInstaller.exe','LICENSE','THIRD_PARTY_NOTICES.md','web/Lucide-LICENSE.txt' -Destination $stage.FullName
+          Copy-Item -LiteralPath 'third_party/amll-3.1.0/LICENSE' -Destination "$stage/AMLL-LICENSE"
+          Copy-Item -LiteralPath 'third_party/detours/LICENSE.md' -Destination "$stage/Detours-LICENSE.md"
+          $repo = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+          @(
+            'Build=Windows x64 CI (offline tests only)'
+            "Commit=$env:GITHUB_SHA"
+            "Source=$repo/tree/$env:GITHUB_SHA"
+            "Run=$repo/actions/runs/$env:GITHUB_RUN_ID"
+          ) | Set-Content -LiteralPath "$stage/VERSION.txt" -Encoding utf8
+          $hashes = Get-ChildItem -LiteralPath $stage.FullName -File | Sort-Object Name | ForEach-Object {
+            (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash + '  ' + $_.Name
+          }
+          $hashes | Set-Content -LiteralPath "$stage/SHA256SUMS.txt" -Encoding utf8
+          "name=NCM-Plugins-Windows-x64-$($env:GITHUB_SHA.Substring(0,8))" >> $env:GITHUB_OUTPUT
+
+      - name: 上传测试包
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ runner.temp }}/ncm-artifact/
+          if-no-files-found: error
+          retention-days: 30

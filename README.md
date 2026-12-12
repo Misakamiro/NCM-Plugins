@@ -1,5 +1,7 @@
 # NCM Plugins · 网易云音乐增强插件
 
+[![Windows 构建与测试](https://github.com/Misakamiro/NCM-Plugins/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Misakamiro/NCM-Plugins/actions/workflows/build.yml)
+
 为 Windows x64 版网易云音乐提供三个可独立开关的功能：跟随系统深浅色、Apple Music 风格歌词和实时桌面毛玻璃。安装后在网易云的 **设置 → 插件** 中管理。
 
 **非官方测试版**。本项目使用 BetterNCM 的部分 CEF 接入代码，不包含插件商店，也不会自动下载或运行第三方插件。
@@ -47,9 +49,17 @@
 
 设置服务仅绑定本机回环地址，以每次启动生成的令牌校验保存和页面回执。社区歌词通过 HTTPS 按数字歌曲 ID 从 `raw.githubusercontent.com/amll-dev/amll-ttml-db/main/ncm-lyrics/` 查询，不附带 Cookie、账号或来源页面，不跟随重定向，超时 3.5 秒。访问方仍可看到歌曲 ID 和连接 IP。网易云自己的播放、封面和歌词接口保持独立。玻璃实现不采集桌面截图。
 
+## 下载 Actions 测试包
+
+登录 GitHub，打开 [Windows 构建与测试](https://github.com/Misakamiro/NCM-Plugins/actions/workflows/build.yml)，选择 `main` 上一次成功的运行，在页面底部的 **Artifacts** 下载 `NCM-Plugins-Windows-x64-提交短哈希`。解压后可用 `Get-FileHash .\NCMThemeFollowerInstaller.exe -Algorithm SHA256` 对照 `SHA256SUMS.txt`，在 `VERSION.txt` 查看对应源码和运行记录。测试包保留 30 天。
+
+推送到 `main`、创建或更新面向 `main` 的 PR 会触发构建，有写权限的维护者也可以点击 **Run workflow** 手动运行。PR 产物来自待合并代码，请只运行可信提交的安装器。
+
+云端检查内嵌资源、安装与回滚、任务调度、毛玻璃逻辑和离线界面。测试包不自动发布到 Releases，未在真实网易云上做版本、导出、客户端资源补丁和桌面合成验收。
+
 ## 构建和验证
 
-需要 Windows x64、Visual Studio 2022 Build Tools（MSVC 与 Windows SDK）、.NET Framework 4.x 编译器、PowerShell 7、Node.js。界面测试另需 Edge 和可被 Node 找到的 Playwright。使用开发者 PowerShell，在源码根目录运行：
+需要 Windows x64、Visual Studio 2022 或其 Build Tools（MSVC x64 与 Windows SDK，由 `vswhere` 定位）、.NET Framework 4.x 编译器、PowerShell 7、Node.js。界面测试另需 Edge 和可被 Node 找到的 Playwright。云端使用 Node.js 22 和 Playwright 1.62.1。使用开发者 PowerShell，在源码根目录运行：
 
 ```powershell
 .\build.ps1

@@ -7,7 +7,8 @@ $ncm = 'C:\Program Files\Netease\CloudMusic'
 $dll = Join-Path $root 'dist\WINMM.dll'
 if (-not (Test-Path -LiteralPath $dll)) { throw "Missing $dll; run build.ps1" }
 
-$vsRoot = 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools'
+$vsRoot = & "$root\build\vs2022.bat" -Path
+if (!$vsRoot) { throw 'Visual Studio 2022 with MSVC x64 tools not found.' }
 $dumpbin = Get-ChildItem "$vsRoot\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" |
     Sort-Object FullName -Descending | Select-Object -First 1
 if (-not $dumpbin) { throw 'dumpbin.exe not found' }

@@ -7,10 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
-$vsRoot = 'C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools'
-if (-not (Test-Path $vsRoot)) {
-    throw "Visual Studio 2022 Build Tools not found at $vsRoot"
-}
+$vsRoot = & "$root\build\vs2022.bat" -Path
+if (!$vsRoot) { throw 'Visual Studio 2022 with MSVC x64 tools not found.' }
 $dumpbin = Get-ChildItem "$vsRoot\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" |
     Sort-Object FullName -Descending | Select-Object -First 1
 $libTool = Get-ChildItem "$vsRoot\VC\Tools\MSVC\*\bin\Hostx64\x64\lib.exe" |

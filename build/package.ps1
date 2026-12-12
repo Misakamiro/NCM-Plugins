@@ -21,7 +21,7 @@ $library = 'WINMM.dll'
 $settings = 'NCMThemeFollowerSettings.exe'
 $amll = 'third_party\amll-3.1.0\Apple.Music-like.lyrics.plugin'
 $docs = @('README.md','LICENSE','THIRD_PARTY_NOTICES.md')
-$inputs = @('build.ps1','build\build.bat','build\web.rc','build\pack-web.ps1','build\check-web.cjs','build\package.ps1',$amll,'third_party\detours\LICENSE.md','third_party\detours\system.mak') + $docs
+$inputs = @('build.ps1','build\build.bat','build\vs2022.bat','build\web.rc','build\pack-web.ps1','build\check-web.cjs','build\package.ps1',$amll,'third_party\detours\LICENSE.md','third_party\detours\system.mak') + $docs
 foreach ($directory in @('src','installer','settings','web','tests','third_party\libcef\include','third_party\detours\src','third_party\amll-3.1.0')) {
     $inputs += Get-ChildItem -LiteralPath (Join-Path $root $directory) -File -Recurse | Where-Object {
         $_.FullName -notmatch '\\(obj\.[^\\]+|x64|\.git)\\' -and ($_.Name -match '\.(cpp|h|hpp|inc|def|cs|manifest|css|js|cjs|ps1|vcxproj|md|txt)$|^Makefile$|^LICENSE$|^check-(scheduler|glass)\.bat$')
